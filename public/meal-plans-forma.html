@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitMind AI — Meal Plans // FORMA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════════════════
+   FORMA DESIGN SYSTEM — Meal Plans
+   Ink Black · Acid Green · Geometric · Precision
+═══════════════════════════════════════════════════ */
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --ink: #06060a;
+            --ink-raised: #0c0c12;
+            --ink-surface: #111118;
+            --ink-mid: #18181f;
+            --ink-high: #222230;
+            --ink-bright: #2c2c3a;
+            --acid: #e8ff47;
+            --acid-dim: rgba(232, 255, 71, 0.12);
+            --acid-ghost: rgba(232, 255, 71, 0.04);
+            --text: #e8e6e3;
+            --text-dim: #8a8a9a;
+            --text-muted: #55556a;
+            --danger: #ff4d6a;
+            --info: #4dc8ff;
+            --border: rgba(232, 255, 71, 0.08);
+            --border-strong: rgba(232, 255, 71, 0.18);
+            --font-display: 'Bebas Neue', sans-serif;
+            --font-body: 'DM Mono', monospace;
+            --radius: 0px;
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        html,
+        body {
+            height: 100%;
+            background: var(--ink);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 13px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            cursor: none;
+            overflow-x: hidden;
+        }
+
+        /* ── Custom Cursor ─────────────────────────────── */
+        .cursor-dot {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: var(--acid);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.08s ease, width 0.2s, height 0.2s, background 0.2s;
+        }
+
+        .cursor-ring {
+            position: fixed;
+            width: 36px;
+            height: 36px;
+            border: 1px solid rgba(232, 255, 71, 0.35);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: transform 0.15s ease, width 0.25s, height 0.25s, border-color 0.25s;
+        }
+
+        .cursor-ring.hover {
+            width: 52px;
+            height: 52px;
+            border-color: var(--acid);
+        }
+
+        /* ── Scroll Progress Bar ───────────────────────── */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            background: var(--acid);
+            z-index: 9990;
+            transition: width 0.1s linear;
+            box-shadow: 0 0 12px rgba(232, 255, 71, 0.4);
+        }
+
+        /* ── Scrollbar ─────────────────────────────────── */
+        ::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--ink);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--ink-bright);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--acid);
+        }
+
+        /* ── Top Bar ───────────────────────────────────── */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 32px;
+            border-bottom: 0.5px solid var(--border);
+            background: var(--ink);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .topbar-logo {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            letter-spacing: 0.06em;
+            color: var(--acid);
+        }
+
+        .topbar-divider {
+            width: 1px;
+            height: 20px;
+            background: var(--border-strong);
+        }
+
+        .topbar-label {
+            font-size: 0.72rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topbar-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.68rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .topbar-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--acid);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.2;
+            }
+        }
+
+        /* ── Section Headers (Panel Labels) ────────────── */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 24px 32px 16px;
+        }
+
+        .section-marker {
+            width: 3px;
+            height: 18px;
+            background: var(--acid);
+        }
+
+        .section-label {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            letter-spacing: 0.04em;
+            color: var(--text);
+        }
+
+        .section-tag {
+            font-size: 0.6rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 3px 10px;
+            border: 0.5px solid var(--border);
+            margin-left: auto;
+        }
+
+        /* ═══════════════════════════════════════════════════
+   DAILY MACRO BAR
+═══════════════════════════════════════════════════ */
+        .macro-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            margin: 0 32px 1px;
+            background: var(--ink);
+        }
+
+        .macro-cell {
+            background: var(--ink-raised);
+            padding: 20px 24px;
+            border: 0.5px solid var(--border);
+            transition: all 0.3s var(--ease);
+        }
+
+        .macro-cell:hover {
+            border-color: var(--border-strong);
+            background: var(--ink-surface);
+        }
+
+        .macro-cell.hero {
+            background: var(--acid);
+            border-color: var(--acid);
+        }
+
+        .macro-cell.hero .mc-label,
+        .macro-cell.hero .mc-value,
+        .macro-cell.hero .mc-bar-track {
+            color: var(--ink);
+        }
+
+        .mc-label {
+            font-size: 0.6rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .mc-value {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            letter-spacing: 0.02em;
+            line-height: 1;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .mc-bar-track {
+            height: 3px;
+            background: rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+        }
+
+        .macro-cell.hero .mc-bar-track {
+            background: rgba(6, 6, 10, 0.15);
+        }
+
+        .mc-bar-fill {
+            height: 100%;
+            background: var(--acid);
+            transition: width 0.8s var(--ease);
+        }
+
+        .macro-cell.hero .mc-bar-fill {
+            background: var(--ink);
+        }
+
+        /* ═══════════════════════════════════════════════════
+   PROTOCOL CARDS (Bulk / Cut / Maintain)
+═══════════════════════════════════════════════════ */
+        .protocol-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            margin: 0 32px 1px;
+        }
+
+        .protocol-card {
+            background: var(--ink-raised);
+            border: 0.5px solid var(--border);
+            padding: 28px 24px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s var(--ease);
+            cursor: none;
+        }
+
+        .protocol-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--ink-bright);
+            transition: background 0.3s;
+        }
+
+        .protocol-card:hover {
+            background: var(--ink-surface);
+            border-color: var(--border-strong);
+        }
+
+        .protocol-card:hover::before {
+            background: var(--acid);
+        }
+
+        .protocol-card.active {
+            border-color: var(--acid);
+            background: var(--ink-surface);
+        }
+
+        .protocol-card.active::before {
+            background: var(--acid);
+            height: 3px;
+            box-shadow: 0 0 20px rgba(232, 255, 71, 0.3);
+        }
+
+        .pc-badge {
+            display: inline-block;
+            font-size: 0.58rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            border: 0.5px solid var(--border);
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            transition: all 0.3s;
+        }
+
+        .protocol-card.active .pc-badge {
+            background: var(--acid);
+            color: var(--ink);
+            border-color: var(--acid);
+        }
+
+        .pc-name {
+            font-family: var(--font-display);
+            font-size: 2.4rem;
+            letter-spacing: 0.03em;
+            color: var(--text);
+            margin-bottom: 4px;
+            transition: color 0.3s;
+        }
+
+        .protocol-card.active .pc-name {
+            color: var(--acid);
+        }
+
+        .pc-desc {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .pc-macros {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            margin-bottom: 20px;
+        }
+
+        .pc-macro {
+            padding: 10px 0;
+            border-top: 0.5px solid var(--border);
+        }
+
+        .pc-macro-label {
+            font-size: 0.55rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .pc-macro-val {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            color: var(--text);
+        }
+
+        .protocol-card.active .pc-macro-val {
+            color: var(--acid);
+        }
+
+        .pc-btn {
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            border: 0.5px solid var(--border);
+            color: var(--text-dim);
+            font-family: var(--font-body);
+            font-size: 0.68rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            cursor: none;
+            transition: all 0.25s var(--ease);
+        }
+
+        .pc-btn:hover {
+            background: var(--acid-dim);
+            border-color: var(--acid);
+            color: var(--acid);
+        }
+
+        .protocol-card.active .pc-btn {
+            background: var(--acid);
+            color: var(--ink);
+            border-color: var(--acid);
+            font-weight: 500;
+        }
+
+        .protocol-card.active .pc-btn:hover {
+            background: #d4eb3a;
+        }
+
+        /* ═══════════════════════════════════════════════════
+   WEEKLY MEAL GRID
+═══════════════════════════════════════════════════ */
+        .meal-grid-wrap {
+            margin: 0 32px;
+            overflow-x: auto;
+        }
+
+        .meal-grid {
+            display: grid;
+            grid-template-columns: 100px repeat(7, 1fr);
+            gap: 1px;
+            min-width: 900px;
+        }
+
+        .mg-header {
+            background: var(--ink-surface);
+            border: 0.5px solid var(--border);
+            padding: 14px 10px;
+            font-size: 0.6rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .mg-header.today-col {
+            color: var(--acid);
+            border-color: var(--border-strong);
+            background: var(--acid-ghost);
+        }
+
+        .mg-row-label {
+            background: var(--ink-raised);
+            border: 0.5px solid var(--border);
+            padding: 16px 12px;
+            font-size: 0.58rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+        }
+
+        .mg-cell {
+            background: var(--ink-raised);
+            border: 0.5px solid var(--border);
+            padding: 14px 12px;
+            position: relative;
+            transition: all 0.25s var(--ease);
+            min-height: 90px;
+        }
+
+        .mg-cell:hover {
+            background: var(--ink-surface);
+            border-color: var(--border-strong);
+        }
+
+        .mg-cell.today-col {
+            background: var(--acid-ghost);
+            border-color: rgba(232, 255, 71, 0.12);
+        }
+
+        .mg-cell.today-col:hover {
+            background: var(--acid-dim);
+        }
+
+        .mg-meal-name {
+            font-size: 0.72rem;
+            color: var(--text);
+            font-weight: 400;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .mg-meal-kcal {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            color: var(--acid);
+            letter-spacing: 0.02em;
+        }
+
+        .mg-swap-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 22px;
+            height: 22px;
+            background: transparent;
+            border: 0.5px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: none;
+            opacity: 0;
+            transition: all 0.2s var(--ease);
+        }
+
+        .mg-cell:hover .mg-swap-btn {
+            opacity: 1;
+        }
+
+        .mg-swap-btn:hover {
+            background: var(--acid);
+            color: var(--ink);
+            border-color: var(--acid);
+            transform: rotate(180deg);
+        }
+
+        /* ═══════════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════════ */
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 32px 32px;
+            margin-top: 32px;
+        }
+
+        .footer-left {
+            font-size: 0.6rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .footer-right {
+            display: flex;
+            gap: 8px;
+        }
+
+        .footer-tag {
+            font-size: 0.55rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 3px 10px;
+            border: 0.5px solid var(--border);
+        }
+
+        /* ═══════════════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════════════ */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scanLine {
+            0% {
+                transform: translateY(-100%);
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: translateY(500%);
+                opacity: 0;
+            }
+        }
+
+        .animate-in {
+            opacity: 0;
+            animation: fadeInUp 0.7s var(--ease) forwards;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        .delay-4 {
+            animation-delay: 0.4s;
+        }
+
+        .delay-5 {
+            animation-delay: 0.5s;
+        }
+
+        /* ═══════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════ */
+        @media (max-width: 900px) {
+            .protocol-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .macro-strip {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .meal-grid-wrap {
+                margin: 0 16px;
+            }
+
+            .section-header,
+            .topbar,
+            .footer {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .macro-strip {
+                margin: 0 16px 1px;
+            }
+
+            .protocol-grid {
+                margin: 0 16px 1px;
+            }
+
+            body {
+                cursor: auto;
+            }
+
+            .cursor-dot,
+            .cursor-ring {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <!-- Scroll Progress -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- ═══ TOPBAR ═══ -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <div class="topbar-logo">FITMIND AI</div>
+            <div class="topbar-divider"></div>
+            <div class="topbar-label">Nutrition Protocols</div>
+        </div>
+        <div class="topbar-right">
+            <div class="topbar-status">
+                <div class="topbar-dot"></div>
+                Live Sync
+            </div>
+            <div class="topbar-status" id="liveDate"></div>
+        </div>
+    </div>
+
+    <!-- ═══ DAILY MACRO BAR ═══ -->
+    <div class="section-header animate-in">
+        <div class="section-marker"></div>
+        <div class="section-label">Daily Macro Targets</div>
+        <div class="section-tag" id="activePlanLabel">Bulk Protocol</div>
+    </div>
+
+    <div class="macro-strip animate-in delay-1" id="macroStrip">
+        <!-- filled by JS -->
+    </div>
+
+    <!-- ═══ PROTOCOL CARDS ═══ -->
+    <div class="section-header animate-in delay-2">
+        <div class="section-marker"></div>
+        <div class="section-label">Select Protocol</div>
+        <div class="section-tag">3 Available</div>
+    </div>
+
+    <div class="protocol-grid animate-in delay-2" id="protocolGrid">
+        <!-- filled by JS -->
+    </div>
+
+    <!-- ═══ WEEKLY MEAL GRID ═══ -->
+    <div class="section-header animate-in delay-3">
+        <div class="section-marker"></div>
+        <div class="section-label">Weekly Meal Grid</div>
+        <div class="section-tag" id="weekLabel"></div>
+    </div>
+
+    <div class="meal-grid-wrap animate-in delay-4">
+        <div class="meal-grid" id="mealGrid">
+            <!-- filled by JS -->
+        </div>
+    </div>
+
+    <!-- ═══ FOOTER ═══ -->
+    <div class="footer animate-in delay-5">
+        <div class="footer-left">FitMind AI // Forma Design System v2.0</div>
+        <div class="footer-right">
+            <div class="footer-tag">Precision Nutrition</div>
+            <div class="footer-tag">AI-Curated</div>
+            <div class="footer-tag">Live Data</div>
+        </div>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════
+        // DATA
+        // ═══════════════════════════════════════════════════
+
+        const PROTOCOLS = [
+            {
+                id: 'bulk',
+                name: 'BULK',
+                badge: 'Caloric Surplus',
+                desc: 'Aggressive muscle gain protocol. +500 kcal above TDEE, high protein emphasis for maximum hypertrophy.',
+                kcal: 3200,
+                protein: 220,
+                carbs: 380,
+                fat: 95,
+            },
+            {
+                id: 'cut',
+                name: 'CUT',
+                badge: 'Caloric Deficit',
+                desc: 'Precision fat loss while preserving lean mass. -400 kcal deficit with elevated protein.',
+                kcal: 2100,
+                protein: 200,
+                carbs: 180,
+                fat: 65,
+            },
+            {
+                id: 'maintain',
+                name: 'MAINTAIN',
+                badge: 'Equilibrium',
+                desc: 'Body recomposition at maintenance. Balanced macros optimized for performance and recovery.',
+                kcal: 2700,
+                protein: 190,
+                carbs: 300,
+                fat: 80,
+            },
+        ];
+
+        const MEAL_DB = {
+            bulk: {
+                Breakfast: [
+                    { name: 'Oat Bowl + Whey + PB', kcal: 680 },
+                    { name: 'Egg Scramble + Avocado Toast', kcal: 720 },
+                    { name: 'Protein Pancakes + Maple', kcal: 750 },
+                    { name: 'Greek Yogurt Granola Bowl', kcal: 640 },
+                    { name: 'Breakfast Burrito XL', kcal: 810 },
+                ],
+                Lunch: [
+                    { name: 'Chicken Rice + Broccoli', kcal: 780 },
+                    { name: 'Beef Stir-fry + Jasmine Rice', kcal: 850 },
+                    { name: 'Salmon Quinoa Power Bowl', kcal: 720 },
+                    { name: 'Turkey Pasta Bolognese', kcal: 830 },
+                    { name: 'Lamb Kebab Plate + Hummus', kcal: 790 },
+                ],
+                Dinner: [
+                    { name: 'Steak + Sweet Potato', kcal: 880 },
+                    { name: 'Grilled Chicken Thighs + Rice', kcal: 760 },
+                    { name: 'Pork Loin + Roasted Veg', kcal: 720 },
+                    { name: 'Shrimp Alfredo Pasta', kcal: 810 },
+                    { name: 'Bison Burger + Fries', kcal: 920 },
+                ],
+                Snack: [
+                    { name: 'Protein Shake + Banana', kcal: 420 },
+                    { name: 'Trail Mix + Jerky', kcal: 380 },
+                    { name: 'Cottage Cheese + Berries', kcal: 320 },
+                    { name: 'Rice Cakes + Almond Butter', kcal: 350 },
+                    { name: 'Mass Gainer Smoothie', kcal: 560 },
+                ],
+            },
+            cut: {
+                Breakfast: [
+                    { name: 'Egg Whites + Spinach', kcal: 280 },
+                    { name: 'Protein Smoothie Bowl', kcal: 320 },
+                    { name: 'Turkey Sausage + Greens', kcal: 260 },
+                    { name: 'Overnight Oats (Light)', kcal: 310 },
+                    { name: 'Veggie Omelette', kcal: 290 },
+                ],
+                Lunch: [
+                    { name: 'Grilled Chicken Salad', kcal: 420 },
+                    { name: 'Tuna Poke Bowl', kcal: 380 },
+                    { name: 'Turkey Lettuce Wraps', kcal: 340 },
+                    { name: 'Shrimp Zoodle Bowl', kcal: 360 },
+                    { name: 'Lean Beef Stir-fry', kcal: 410 },
+                ],
+                Dinner: [
+                    { name: 'Baked Cod + Asparagus', kcal: 380 },
+                    { name: 'Chicken Breast + Salad', kcal: 350 },
+                    { name: 'Tofu Stir-fry + Cauliflower', kcal: 310 },
+                    { name: 'Salmon Fillet + Greens', kcal: 420 },
+                    { name: 'Turkey Meatballs + Zucchini', kcal: 370 },
+                ],
+                Snack: [
+                    { name: 'Greek Yogurt (0% Fat)', kcal: 140 },
+                    { name: 'Celery + PB (1 tbsp)', kcal: 120 },
+                    { name: 'Protein Bar (Low Cal)', kcal: 180 },
+                    { name: 'Hard Boiled Eggs x2', kcal: 160 },
+                    { name: 'Cucumber + Hummus', kcal: 110 },
+                ],
+            },
+            maintain: {
+                Breakfast: [
+                    { name: 'Avocado Toast + Eggs', kcal: 480 },
+                    { name: 'Overnight Oats + Whey', kcal: 450 },
+                    { name: 'Smoothie Bowl + Granola', kcal: 520 },
+                    { name: 'Whole Wheat Pancakes', kcal: 490 },
+                    { name: 'Breakfast Wrap', kcal: 460 },
+                ],
+                Lunch: [
+                    { name: 'Chicken Caesar Wrap', kcal: 580 },
+                    { name: 'Teriyaki Salmon + Rice', kcal: 640 },
+                    { name: 'Mediterranean Bowl', kcal: 560 },
+                    { name: 'Grilled Chicken Sandwich', kcal: 530 },
+                    { name: 'Poke Bowl', kcal: 600 },
+                ],
+                Dinner: [
+                    { name: 'Lean Steak + Veggies', kcal: 620 },
+                    { name: 'Pasta Primavera', kcal: 580 },
+                    { name: 'Thai Chicken Curry', kcal: 640 },
+                    { name: 'Grilled Fish Tacos', kcal: 560 },
+                    { name: 'Chicken Parmesan', kcal: 670 },
+                ],
+                Snack: [
+                    { name: 'Protein Shake', kcal: 240 },
+                    { name: 'Mixed Nuts (30g)', kcal: 210 },
+                    { name: 'Apple + Almond Butter', kcal: 260 },
+                    { name: 'Cheese + Crackers', kcal: 230 },
+                    { name: 'Smoothie', kcal: 280 },
+                ],
+            },
+        };
+
+        const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
+
+        // ═══════════════════════════════════════════════════
+        // STATE
+        // ═══════════════════════════════════════════════════
+        let activePlan = 'bulk';
+        let weeklyPlan = {}; // { 'Mon-Breakfast': { name, kcal }, ... }
+
+        function getTodayIndex() {
+            const d = new Date().getDay();
+            return d === 0 ? 6 : d - 1; // Mon=0
+        }
+
+        function randomMeal(planId, mealType) {
+            const pool = MEAL_DB[planId][mealType];
+            return { ...pool[Math.floor(Math.random() * pool.length)] };
+        }
+
+        function generateWeek() {
+            weeklyPlan = {};
+            DAYS.forEach(day => {
+                MEALS.forEach(meal => {
+                    weeklyPlan[`${day}-${meal}`] = randomMeal(activePlan, meal);
+                });
+            });
+        }
+
+        // ═══════════════════════════════════════════════════
+        // RENDER
+        // ═══════════════════════════════════════════════════
+
+        function renderMacroStrip() {
+            const plan = PROTOCOLS.find(p => p.id === activePlan);
+            const strip = document.getElementById('macroStrip');
+            strip.innerHTML = [
+                { label: 'Total Calories', value: plan.kcal + ' KCAL', pct: 100, hero: true },
+                { label: 'Protein', value: plan.protein + 'G', pct: Math.round((plan.protein * 4 / plan.kcal) * 100) },
+                { label: 'Carbs', value: plan.carbs + 'G', pct: Math.round((plan.carbs * 4 / plan.kcal) * 100) },
+                { label: 'Fats', value: plan.fat + 'G', pct: Math.round((plan.fat * 9 / plan.kcal) * 100) },
+            ].map(m => `
+    <div class="macro-cell${m.hero ? ' hero' : ''}">
+      <div class="mc-label">${m.label}</div>
+      <div class="mc-value">${m.value}</div>
+      <div class="mc-bar-track"><div class="mc-bar-fill" style="width:${m.pct}%"></div></div>
+    </div>
+  `).join('');
+
+            document.getElementById('activePlanLabel').textContent = plan.name + ' Protocol';
+        }
+
+        function renderProtocols() {
+            const grid = document.getElementById('protocolGrid');
+            grid.innerHTML = PROTOCOLS.map(p => `
+    <div class="protocol-card${p.id === activePlan ? ' active' : ''}" data-plan="${p.id}" onclick="selectPlan('${p.id}')">
+      <div class="pc-badge">${p.badge}</div>
+      <div class="pc-name">${p.name}</div>
+      <div class="pc-desc">${p.desc}</div>
+      <div class="pc-macros">
+        <div class="pc-macro">
+          <div class="pc-macro-label">Protein</div>
+          <div class="pc-macro-val">${p.protein}g</div>
+        </div>
+        <div class="pc-macro">
+          <div class="pc-macro-label">Carbs</div>
+          <div class="pc-macro-val">${p.carbs}g</div>
+        </div>
+        <div class="pc-macro">
+          <div class="pc-macro-label">Fat</div>
+          <div class="pc-macro-val">${p.fat}g</div>
+        </div>
+      </div>
+      <button class="pc-btn">${p.id === activePlan ? '● Active Protocol' : 'Select Protocol →'}</button>
+    </div>
+  `).join('');
+        }
+
+        function renderMealGrid() {
+            const grid = document.getElementById('mealGrid');
+            const todayIdx = getTodayIndex();
+            let html = '';
+
+            // Header row
+            html += '<div class="mg-header" style="background:var(--ink-raised);color:var(--text-muted);">—</div>';
+            DAYS.forEach((day, i) => {
+                html += `<div class="mg-header${i === todayIdx ? ' today-col' : ''}">${day}</div>`;
+            });
+
+            // Meal rows
+            MEALS.forEach(meal => {
+                html += `<div class="mg-row-label">${meal}</div>`;
+                DAYS.forEach((day, i) => {
+                    const key = `${day}-${meal}`;
+                    const m = weeklyPlan[key];
+                    html += `
+        <div class="mg-cell${i === todayIdx ? ' today-col' : ''}">
+          <div class="mg-meal-name">${m.name}</div>
+          <div class="mg-meal-kcal">${m.kcal} kcal</div>
+          <button class="mg-swap-btn" onclick="swapMeal('${key}','${meal}');event.stopPropagation();" title="AI Swap">⟳</button>
+        </div>
+      `;
+                });
+            });
+
+            grid.innerHTML = html;
+        }
+
+        function selectPlan(id) {
+            activePlan = id;
+            generateWeek();
+            renderMacroStrip();
+            renderProtocols();
+            renderMealGrid();
+        }
+
+        function swapMeal(key, mealType) {
+            const btn = event.currentTarget;
+            btn.style.transform = 'rotate(540deg)';
+            btn.style.background = 'var(--acid)';
+            btn.style.color = 'var(--ink)';
+            btn.style.borderColor = 'var(--acid)';
+
+            setTimeout(() => {
+                weeklyPlan[key] = randomMeal(activePlan, mealType);
+                renderMealGrid();
+            }, 300);
+        }
+
+        // ═══════════════════════════════════════════════════
+        // CURSOR
+        // ═══════════════════════════════════════════════════
+        const dot = document.getElementById('cursorDot');
+        const ring = document.getElementById('cursorRing');
+        let mx = 0, my = 0, rx = 0, ry = 0;
+
+        document.addEventListener('mousemove', e => {
+            mx = e.clientX;
+            my = e.clientY;
+            dot.style.left = mx + 'px';
+            dot.style.top = my + 'px';
+        });
+
+        function animateRing() {
+            rx += (mx - rx) * 0.15;
+            ry += (my - ry) * 0.15;
+            ring.style.left = rx + 'px';
+            ring.style.top = ry + 'px';
+            requestAnimationFrame(animateRing);
+        }
+        animateRing();
+
+        document.querySelectorAll('button, .protocol-card, .mg-cell').forEach(el => {
+            el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+            el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+        });
+
+        // Re-attach hover after re-render
+        const observer = new MutationObserver(() => {
+            document.querySelectorAll('button, .protocol-card, .mg-cell').forEach(el => {
+                el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+                el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+            });
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+
+        // ═══════════════════════════════════════════════════
+        // SCROLL PROGRESS
+        // ═══════════════════════════════════════════════════
+        const prog = document.getElementById('scrollProgress');
+        window.addEventListener('scroll', () => {
+            const h = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = h > 0 ? (window.scrollY / h) * 100 : 0;
+            prog.style.width = pct + '%';
+        });
+
+        // ═══════════════════════════════════════════════════
+        // INIT
+        // ═══════════════════════════════════════════════════
+        document.getElementById('liveDate').textContent =
+            new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
+
+        const weekStart = new Date();
+        weekStart.setDate(weekStart.getDate() - weekStart.getDay() + 1);
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekEnd.getDate() + 6);
+        document.getElementById('weekLabel').textContent =
+            weekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' – ' +
+            weekEnd.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+        generateWeek();
+        renderMacroStrip();
+        renderProtocols();
+        renderMealGrid();
+    </script>
+</body>
+
+</html>
