@@ -1,40 +1,28 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '../../../utils/supabase/server';
-
+import { createClient } from '@/utils/supabase/server';
+import { safeNext } from '@/lib/auth';
 export async function GET(request: Request) {
-    const { searchParams, origin } = new URL(request.url);
-    const code = searchParams.get('code');
-    const next = searchParams.get('next') ?? '/';
-
-    if (code) {
-        const supabase = await createClient();
-        const { error } = await supabase.auth.exchangeCodeForSession(code);
+  const url = new URL(request.url);
+  const code = url.searchParams.get('code');
+  // Recovery redirect is an explicit same-origin allowlist exception.
+  const next =
+    url.searchParams.get('next') === '/auth/reset-password'
+      ? '/auth/reset-password'
+      : safeNext(url.searchParams.get('next'));
+  if (code) {
+    try {
+      const client = await createClient();
+      if (client) {
+        const { error } = await client.auth.exchangeCodeForSession(code);
         if (!error) {
-            // Ensure a user_profiles row exists for this user (handles OAuth signups)
-            const { data: { user } } = await supabase.auth.getUser();
-            if (user) {
-                const { data: existingProfile } = await supabase
-                    .from('user_profiles')
-                    .select('id')
-                    .eq('id', user.id)
-                    .single();
-
-                if (!existingProfile) {
-                    await supabase.from('user_profiles').upsert({
-                        id: user.id,
-                        username: user.email?.split('@')[0] || user.user_metadata?.name || 'user',
-                        current_phase: 'cutting',
-                        body_weight: 80,
-                        body_fat: 15,
-                        active_streak: 0,
-                    }, { onConflict: 'id' });
-                }
-            }
-
-            return NextResponse.redirect(`${origin}${next}`);
+          const response = NextResponse.redirect(new URL(next, url.origin));
+          response.cookies.set('guest_mode', '', { path: '/', maxAge: 0 });
+          return response;
         }
+      }
+    } catch {
+      /* Return a friendly sign-in failure. */
     }
-
-    // Return to login with error
-    return NextResponse.redirect(`${origin}/login?error=oauth_failed`);
+  }
+  return NextResponse.redirect(new URL('/login?error=auth_failed', url.origin));
 }

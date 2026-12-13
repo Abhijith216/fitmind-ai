@@ -1,205 +1,125 @@
-# ⚡ FITMIND AI // ELITE PERFORMANCE INTELLIGENCE SYSTEM
+# FitMind AI
 
-> **FitMind AI** is an advanced, AI-powered fitness operating system designed for high-performance training, biometric telemetry, automated correlation analysis, and predictive body recomposition.
+A fitness workspace for adults tracking their own meals, hydration, workout sets, training schedule and body measurements. The supplied cream/forest/sage design, responsive glass navigation, keyboard-accessible forms, real analytics and portable exports.
 
----
+**Local tracking works without external services. Cloud accounts and AI require configuration and live acceptance testing.** No histories, device connections, community rankings or health predictions are fabricated.
 
-## 📸 SYSTEM ARCHITECTURE & MODULE OVERVIEW
+## Run locally
 
-```
-                        ┌────────────────────────────────────────────────────────┐
-                        │                   FITMIND AI SYSTEM                    │
-                        │            Elite Neural Performance OS                 │
-                        └───────────────────────────┬────────────────────────────┘
-                                                    │
-                 ┌──────────────────────────────────┼──────────────────────────────────┐
-                 │                                  │                                  │
-    ┌────────────▼────────────┐        ┌────────────▼────────────┐        ┌────────────▼────────────┐
-    │  DAILY COMMAND CENTER   │        │ PERFORMANCE INTELLIGENCE│        │    FITMIND CORE AI      │
-    │   (Mission Control)     │        │     (Analytics Engine)   │        │  (Neural Assistant)     │
-    └────────────┬────────────┘        └────────────┬────────────┘        └────────────┬────────────┘
-                 │                                  │                                  │
-                 └──────────────────────────────────┼──────────────────────────────────┘
-                                                    │
-                               ┌────────────────────▼────────────────────┐
-                               │       SUPABASE + OPENROUTER AI          │
-                               │  Biometrics • Nutrition • Telemetry     │
-                               └─────────────────────────────────────────┘
+Use Node.js **24 LTS**. From this directory:
+
+```sh
+npm ci
+npm run dev
 ```
 
----
+Open http://localhost:3000 and choose **Try it Live** on the public landing page, or **Continue in local mode** on the account page. No environment file is needed for local tracking. On Windows PowerShell, use `npm.cmd` if execution policy blocks `npm.ps1`.
 
-## 🚀 KEY PLATFORM MODULES
+Local mode saves to this browser's localStorage. It is not encrypted or automatically backed up. Use Settings - Export JSON backup regularly. Signing out retains local records; clearing site data removes them. Local and cloud workspaces are deliberately separate and never auto-merge.
 
-### 1. ⬡ Daily Command Center (`/`)
-* **Mission Control Card**: AI readiness score (0-100), recovery status, and neural daily directives.
-* **Priority Checklist**: Interactive mission tasks with progress rings, priority tagging (`P1 HIGH`, `P2 MED`, `P3 LOW`), and 1-tap completion.
-* **Biometric Telemetry**: Real-time KPI metrics for Weight, Recovery Score (HRV), Calories Remaining, Protein Target, Hydration Tracker, and Discipline Streak.
-* **Workout & Nutrition Intelligence**: Daily workout protocol preview, exercise checklist, pre-workout meal recommendations, and live macro progress bars.
-* **Proactive AI Insights Feed**: Real-time AI directives for sleep windows, protein alerts, and recomposition velocity tracking.
+## Configure cloud accounts
 
-### 2. ◈ Performance Intelligence Center (`/analytics`)
-* **Executive Summary**: Radial Performance Index gauge, 8 core telemetry indicators, and AI narrative summary.
-* **12 Rich Telemetry KPIs**: Sparklines, weekly/monthly deltas, target healthy ranges, and AI contextual interpretations.
-* **Correlation Engine**: Automatically discovers 8 hidden relationships (e.g. *Sleep ↔ Recovery (+0.89)*, *Protein ↔ Muscle (+0.82)*, *Hydration ↔ Workout Quality (+0.71)*).
-* **Interactive Dashboard**: Multi-metric bar charts (*Training Load*, *Body Weight*, *Calories*, *Protein*, *Volume*) with time range filtering (*Week*, *Month*, *Quarter*, *Year*, *All Time*).
-* **Predictive Analytics**: AI forecasts for PR dates, goal completion targets, muscle gain rates, body fat recomposition, and plateau probabilities.
-* **Habit Impact Analysis**: Behavior impact ranking (*Sleep +12%*, *Protein +10%*, *Workout Consistency +9%*, *Recovery Days +7%*).
-* **AI Root Cause Analysis**: Automated anomaly detection with cause probability breakdowns and 1-tap corrective actions.
-* **Personal Records Intelligence**: Exercise 1RM tracking, trend status tags (`IMPROVING`, `PLATEAUED`, `CONSISTENT`), fatigue levels, and AI exercise tips.
-* **Optimization Simulator ("What If..." Lab)**: Interactive scenario sliders (*Sleep*, *Calories*, *Protein*, *Workouts*, *Deload*) with real-time AI outcome predictions.
-* **Performance Timeline & Weekly Report**: Event timeline audit trail and executive weekly report with PDF export.
+The existing project was restored and the v2 setup plus legacy security hardening were applied during this repair. Do not rerun setup on that project. The following steps describe a fresh deployment; recorded evidence is in VERIFICATION.md.
 
-### 3. ⚡ FitMind Core AI (`/coach`)
-* Central intelligence assistant powered by OpenRouter LLMs.
-* Answers questions on training periodization, macro calculations, recovery protocols, and injury prevention grounded in the user's actual database telemetry.
+1. Copy `.env.example` to `.env.local` (PowerShell: `Copy-Item .env.example .env.local`).
+2. Set the Supabase project URL and publishable key. A legacy anonymous key is supported. Never use a service-role key in the app.
+3. Use an **active test project** first. Back up any existing database before setup.
+4. Run `db/setup.sql` once in the Supabase SQL editor. This creates a new private-per-user workspace table and a protected hourly AI quota. For an existing legacy FitMind database, inspect it and apply `db/harden-legacy.sql` to replace unsafe policies with owner-only access. Neither script deletes tracking records. Existing setup policy names cause the transaction to fail safely rather than silently replace policies.
+5. In Supabase Auth - URL Configuration, set the Site URL and allow these redirect URLs for each deployment origin:
+   - `http://localhost:3000/auth/callback`
+   - `http://localhost:3000/auth/callback?next=/auth/reset-password`
+   - the corresponding HTTPS production URLs.
+6. Configure email delivery/confirmation and password policy. Test signup, confirmation, sign-in, sign-out and password recovery in a test account.
+7. Enable Google/GitHub only if needed; add enabled provider names to `NEXT_PUBLIC_AUTH_PROVIDERS` after configuring them. No provider buttons appear by default.
+8. Restart/rebuild after editing public environment values.
 
-### 4. ⊕ Workouts & Schedule (`/workouts`, `/schedule`)
-* Custom exercise protocol builder, 7-day tactical training calendar, and exercise library.
+The read-only legacy bridge imports existing `user_profiles`, `food_entries`, `body_stats`, and `scheduled_protocols` the first time an account without a v2 workspace loads. Original rows remain intact. Invalid/inaccessible legacy records cause an explicit load failure, not silent data loss. Changes in the v2 UI are written to `fitmind_workspaces`, not back to legacy tables. Legacy profiles only stored in another browser's localStorage cannot be recovered from the server.
 
-### 5. ◎ Food Log & Meal Plans (`/food-log`, `/meal-plans`)
-* Macro-nutritional entry logger, target calorie strategy, and AI-curated meal recommendations.
+Cloud writes are validated, limited to 2 MB, scoped to the server-verified user and guarded by a revision check. Another tab's save produces a reload prompt instead of silently overwriting records. Browser-side data is shown as saved only after confirmation. Do not modify the v2 workspace directly through the Data API.
 
-### 6. ─ Body Stats & 🏆 Leaderboard (`/body-stats`, `/leaderboard`)
-* Longitudinal weight, body fat %, muscle mass, and HRV history with competitive rank leaderboards and 24-hour rep battles.
+## Optional AI coaching
 
----
+Set `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` on the server, and set a spend cap in the provider account. Consult the provider's model list for an available model. The previous NVIDIA integration and static fallback answers were removed. The local configuration now selects `openrouter/free`; no paid credits were purchased. Free capacity is variable, so choose appropriate provider capacity before a public launch.
 
-## 🛠 TECH STACK & ARCHITECTURE
+AI requests require a verified cloud session, the quota function in `db/setup.sql`, and an available configured provider. The quota is 20 requests per account per UTC hour, atomically shared across app instances. Failed provider requests count toward quota. Provider calls time out after 25 seconds and are capped at 2,000 output tokens with minimal reasoning. The app shares the conversation; saved profile targets and seven-day aggregate activity are included only when the user explicitly selects those options. Routine generation shares only the selected equipment, focus, duration and intensity plus catalogue movements. It does not claim to diagnose or act on your records.
 
-| Layer | Technologies Used |
-| :--- | :--- |
-| **Framework** | Next.js 16.2 (Turbopack, App Router, React 19) |
-| **Language** | TypeScript 5 (Strict Mode) |
-| **Styling** | Custom Cyberpunk Vanilla CSS System (`Space Grotesk`, `Manrope`, `Rajdhani`, `Share Tech Mono`) |
-| **Database & Auth** | Supabase (PostgreSQL, Row Level Security, Auth Sessions) |
-| **AI Integration** | Vercel AI SDK (`ai`, `@ai-sdk/openai`), OpenRouter API |
-| **State Management** | React Context (`UserContext`), SessionStorage Caching |
+Local mode never sends records to an AI provider. Without configuration the UI clearly shows unavailable status. No external service is needed for core tracking.
 
----
+## Features and routes
 
-## 📊 SYSTEM FLOW DIAGRAMS
+- `/`: public video landing page and guided tour; local/cloud workspace with daily totals, quick logs, missions, check-ins, workout/meal previews, activity timeline, weekly view and guided setup
+- `/food-log`: create/edit/delete nutrition, date and meal filters, saved-food search, favorites, reusable recent portions and CSV
+- `/workouts`: gym/home/bodyweight template builder, optional live AI drafts, exercise library/technique, saved editable routines, durable planned/custom sets, rest timers and history
+- `/celebration`: latest completed workout summary
+- `/schedule`: session CRUD, rescheduling/completion, search/date/status filters, ICS export
+- `/meal-plans`: recipes/servings, seven-day planner, swaps/copy/fill, combined groceries, prep checks, nutrition insights and revision-safe food logging
+- `/body-stats`: extended measurements, metric/range charts, comparison, reference body maps and validated CSV import
+- `/progress`: recorded weight changes, dated editable goals, training/protein charts, achievements and full measurement CSV
+- `/analytics`: metric/range/period comparison charts, evidence-gated correlations, observed weight trend, training distribution, actual timeline, planning scenarios and CSV/print reports
+- `/leaderboard`: opt-in weekly aggregate rankings, profiles, kudos, rival invitations, weekly challenges, achievements, share cards and private personal records
+- `/settings`: profile/goals, JSON export and validated local backup restore
+- `/coach`: optional AI conversation, explicit context choices, quick questions, situation report, missions, private notes and planning scenarios
+- `/privacy`: data handling and retention explanation
+- `/login`, `/auth/callback`, `/auth/reset-password`: accounts and recovery
+- `/api/workspace` GET/PUT: verified-account workspace with conflict checks
+- `/api/chat` POST: validated, quota-limited AI endpoint
+- `/api/ai/workouts` POST: authenticated, quota-limited generation of validated editable routines
+- `/api/community` GET/POST: optional alias/aggregate leaderboard, kudos and recipient-controlled invitations
+- `/api/health` GET: process liveness and configuration flags, **not** a dependency connectivity guarantee
 
-### 1. Data Flow Architecture
+Unknown pages use a custom 404. The motion lab is restored at `/scroll-showcase` with interactive shapes, pause controls and reduced-motion support. The diagnostic endpoint remains removed.
 
-```mermaid
-graph TD
-    User([User Operator]) -->|Interacts| Client[Next.js 16 Client App]
-    Client -->|Reads / Updates| Context[UserContext State]
-    Context -->|Syncs| Supabase[(Supabase PostgreSQL DB)]
-    Client -->|Fetches Telemetry Insights| APIRoutes[Next.js API Routes]
-    APIRoutes -->|Constructs Prompt + Context| OpenRouter[OpenRouter AI / LLM Engine]
-    OpenRouter -->|Returns Performance Directives| APIRoutes
-    APIRoutes -->|Caches in SessionStorage| Client
+## Optional community setup
+
+For a fresh project, apply `db/community.sql` once after `db/setup.sql`. The configured project already has this migration. Community membership starts disabled and private tracking remains owner-only. Private-schema functions return only opted-in aliases and weekly counts; emails, measurements, meal names, notes and exercise loads are excluded. No service-role key is used. Invitations and reactions stay inside the app. Public launch requires an operator for aliases and account support.
+
+## Restoration and integration limits
+
+See `RESTORATION.md` for the original-to-current feature map. Recipe values are authored estimates, body diagrams are references, check-in scores are self-reports and trend extrapolations are explicitly exploratory. Automatic wearables, camera/barcode/OCR and voice nutrition parsing were simulated originally and need real integration work before they can return data. None is shown as connected or successful.
+
+## Test
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+npm audit
 ```
 
-### 2. User Telemetry & Predictive Pipeline
+`npm run check` runs lint, type checks and unit/database tests. Unit tests include validation, dates, conflict-safe storage, exports, request limits and redirect hardening. Embedded PostgreSQL (PGlite) runs the real setup SQL and checks two-user RLS ownership, anonymous denial and protected AI quotas. No live user data is used.
 
-```mermaid
-flowchart LR
-    A[Biometric Inputs] --> D(Correlation Engine)
-    B[Nutrition Logs] --> D
-    C[Workout Logs] --> D
-    D --> E{AI Neural Engine}
-    E -->|Predicts| F[PR Forecasts & ETA]
-    E -->|Identifies| G[Root Cause Anomalies]
-    E -->|Simulates| H[Optimization Lab Results]
-    E -->|Generates| I[ROI-Ranked Recommendations]
+Playwright starts its own production server on port **3100** and tests desktop, tablet and mobile. A built app is required first. Local runs use installed Google Chrome; CI uses Playwright Chromium (`npx playwright install --with-deps chromium`). Tests cover logging, editing, refreshing, sessions, plans, exports, storage failures, auth boundaries, responsive overflow, axe accessibility and console errors. Reports: `playwright-report/index.html`.
+
+CI runs clean install, all checks, dependency audit, production build and browser tests. Cloud/email/OAuth/provider success paths still require an active test deployment and two test users; passing local tests is not proof those integrations work live.
+
+## Production deployment
+
+For a Node host:
+
+```sh
+npm ci
+npm run check
+npm run build
+npm run test:e2e
+npm run start -- --hostname 0.0.0.0 --port 3000
 ```
 
----
+Terminate HTTPS at your host/reverse proxy and set `APP_ORIGIN` to the public origin. Configure the same public Supabase values at build time and private AI values at runtime. Run one instance per process manager or use your platform's Next.js support. Avoid caching private pages or API responses at a CDN. Use `/api/health` for liveness; perform a separate authenticated read/write smoke test for readiness.
 
-## 📁 PROJECT DIRECTORY STRUCTURE
+For a managed Next.js host, import this repository, use Node 24, configure environment/redirects, and use `npm run build` as the build command. No deployment was performed by this repair.
 
-```
-fitmind-ai/
-├── app/
-│   ├── analytics/              # Performance Intelligence Center page
-│   ├── api/                    # AI calculation, insights, & chat API routes
-│   │   ├── ai/
-│   │   │   ├── calculate/
-│   │   │   ├── insights/
-│   │   │   ├── meals/
-│   │   │   └── workouts/
-│   │   ├── chat/               # OpenRouter Chat Endpoint
-│   │   └── debug-db/
-│   ├── auth/                   # Authentication & Password Reset routes
-│   ├── body-stats/             # Body composition telemetry page
-│   ├── celebration/            # Milestone achievement page
-│   ├── coach/                  # FitMind Core AI Assistant page
-│   ├── components/             # Reusable UI components
-│   │   ├── CustomCursor.tsx
-│   │   ├── ErrorBoundary.tsx
-│   │   ├── LoadingScreen.tsx
-│   │   ├── MobileNav.tsx
-│   │   ├── OnboardingModal.tsx
-│   │   ├── ScrollProgress.tsx
-│   │   ├── ScrollReveal.tsx
-│   │   └── Sidebar.tsx
-│   ├── context/
-│   │   └── UserContext.tsx     # Global User & Telemetry Context
-│   ├── food-log/               # Food & macro logging page
-│   ├── hooks/                  # Custom React hooks (AI insights, meals, workouts)
-│   ├── leaderboard/            # Competitive ranking & rep battles page
-│   ├── login/                  # Authentication entry page
-│   ├── meal-plans/             # AI-curated nutrition plans page
-│   ├── progress/               # Progress visualization page
-│   ├── schedule/               # Tactical 7-day schedule calendar
-│   ├── scroll-showcase/        # Motion & scroll lab page
-│   ├── workouts/               # Workouts & exercise library page
-│   ├── globals.css             # Core Cyberpunk CSS Design System
-│   ├── layout.tsx              # App Shell Layout (Sidebar, MobileNav, Main)
-│   └── page.tsx                # Daily Command Center Dashboard
-├── utils/
-│   └── supabase/               # Supabase Client & SSR Utilities
-├── package.json
-├── tsconfig.json
-└── README.md
-```
+Before launch: verify your production origin and callbacks, configure custom SMTP and retest the recovery email round trip, choose provider capacity and a retention/account-deletion owner, and complete `QA_CHECKLIST.md`. The existing project is already restored, migrated and ownership-tested.
 
----
+### Rollback
 
-## ⚡ GETTING STARTED
+Keep the previous deployment artifact and a Supabase backup. Roll back the app through the hosting platform. The setup is additive, so legacy tables are untouched. After v2 saves exist, do not switch to a legacy writer as though it contained those new records: export v2 workspaces and plan a data migration first. Do not drop the workspace table as a rollback shortcut.
 
-### Prerequisites
-* **Node.js**: v18.0.0 or higher
-* **npm** or **pnpm**
+## Design and operations
 
-### Installation
+Lucide icons and the supplied landscape hero, pill navigation, sliding drawer and light cream/forest/sage design across all product pages. Neue Haas Text, Inter, video and poster assets are served locally. The paused landscape video follows scroll position in a short pinned hero, rewinds when scrolling up and never autoplays or loops. Motion has pause controls, reduced-motion/data-saving support and poster fallback. The supplied Display font URL is unavailable; the specified Text/Helvetica fallback is used. See `UI_REDESIGN.md` for coverage. No third-party font fetches, trackers, forced custom cursor or simulated loading delays. CSP, frame denial, content-type, referrer and permissions headers are configured. Private app routes use noindex metadata. JSON exports and CSV files contain personal records; store them appropriately.
 
-1. **Clone the repository**:
-   ```bash
-   git clone <YOUR_GITHUB_REPO_URL>
-   cd fitmind-ai
-   ```
+See `ARCHITECTURE.md`, `STACK.md`, `ISSUES.md`, `FEATURES.md`, `PROGRESS.md`, and `QA_CHECKLIST.md` for audit details and verification evidence.
 
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-3. **Configure Environment Variables**:
-   Create a `.env.local` file in the root directory:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://your-supabase-project.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
-   OPENROUTER_API_KEY=your-openrouter-api-key
-   ```
-
-4. **Run the Development Server**:
-   ```bash
-   npm run dev
-   ```
-   Open `http://localhost:3000` in your browser.
-
-5. **Build for Production**:
-   ```bash
-   npm run build
-   npm run start
-   ```
-
----
-
-## 📄 LICENSE
-
-FitMind AI © 2026. Built with Next.js, Supabase & OpenRouter.
+References: [Supabase SSR](https://supabase.com/docs/guides/auth/server-side/creating-a-client), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [OpenRouter API](https://openrouter.ai/docs/api_reference/overview), [Next.js self-hosting](https://nextjs.org/docs/app/guides/self-hosting), [Playwright CI](https://playwright.dev/docs/ci-intro).

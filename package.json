@@ -6,24 +6,40 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint --max-warnings=0",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "playwright test",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "format": "prettier --write app lib utils tests *.ts *.json *.mjs *.md .github/workflows/*.yml",
+    "format:check": "prettier --check app lib utils tests *.ts *.json *.mjs *.md .github/workflows/*.yml"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^3.0.51",
-    "@ai-sdk/react": "^3.0.151",
-    "@supabase/ssr": "^0.10.0",
-    "@supabase/supabase-js": "^2.102.1",
-    "ai": "^6.0.149",
-    "next": "16.2.2",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4"
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.0",
+    "lucide-react": "1.72.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.5.16",
+    "@playwright/test": "1.65.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "axe-core": "4.14.0",
     "eslint": "^9",
-    "eslint-config-next": "16.2.2",
+    "eslint-config-next": "16.4.6",
+    "prettier": "3.10.1",
+    "tsx": "4.23.15",
     "typescript": "^5"
+  },
+  "overrides": {
+    "minimatch": "11.0.8"
+  },
+  "engines": {
+    "node": ">=24 <25"
   }
 }

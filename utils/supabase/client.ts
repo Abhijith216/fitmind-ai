@@ -1,12 +1,15 @@
-import { createBrowserClient } from '@supabase/ssr'
+import { createBrowserClient } from '@supabase/ssr';
+import { supabaseConfig } from '@/lib/config';
 
-let client: ReturnType<typeof createBrowserClient> | null = null
-
+let client: ReturnType<typeof createBrowserClient> | null = null;
 export function createClient() {
-  if (client) return client
-  client = createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  )
-  return client
+  const config = supabaseConfig();
+  if (!config) return null;
+  client ??= createBrowserClient(config.url, config.key, {
+    global: {
+      fetch: (input, init) =>
+        fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(15000) }),
+    },
+  });
+  return client;
 }
