@@ -12,6 +12,11 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Resolve patched tooling versions for lockfile review
+        run: |
+          npm pkg set overrides.minimatch='^11.0.10' overrides.cross-spawn='^7.1.1'
+          npm install --package-lock-only --ignore-scripts --no-audit
+          git diff -- package-lock.json
       - run: npm ci
       - run: npm run check
       - run: npm audit --audit-level=moderate
