@@ -37,7 +37,8 @@
     "typescript": "^5"
   },
   "overrides": {
-    "minimatch": "11.0.8"
+    "minimatch": "11.0.13",
+    "cross-spawn": "7.1.2"
   },
   "engines": {
     "node": ">=24 <25"
